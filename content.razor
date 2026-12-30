@@ -1,41 +1,33 @@
-DCL-PROC PrVer;
-  DOW *IN03 = *OFF AND *IN12 = *OFF;
-    EXFMT SFLCLOT;
+WHEN *IN81;
+  RECARGA = *OFF;
+  READC SFLDLOT;
+  DOW NOT %EOF();
+    SEL = OPC;
+    CLEAR OPC;
+    UPDATE SFLDLOT;
 
     SELECT;
-      WHEN *IN03 OR *IN12;
-        LEAVE;
-      WHEN *IN05;
-        PrLimpia();
-        PrCarga();
-      WHEN *IN15;
-        PrLimpia();
-        PrCargaBus();
-        CLEAR BSTS;
-      WHEN *IN06;
-        PrCrear();
-        PrLimpia();
-        PrCarga();
-        CLEAR LOTEPAR;
-      WHEN *IN81;
-        READC SFLDLOT;
-        DOW NOT %EOF();
-          SELECT;
-            WHEN OPC = '2';
-              PrConsulta();
-              PrLimpia();
-              PrCarga();
-              LEAVE;
-            WHEN OPC = 'I';
-              PrInactivar();
-              PrLimpia();
-              PrCarga();
-              LEAVE;
-          ENDSL;
-          CLEAR OPC;
-          UPDATE SFLDLOT;
-          READC SFLDLOT;
-        ENDDO;
+      WHEN SEL = '2';
+        PrConsulta();
+        RECARGA = *ON;
+      WHEN SEL = 'I' AND ESTATUS <> 'INACTIVO';
+        PrInactivar();
+        RECARGA = *ON;
     ENDSL;
+
+    READC SFLDLOT;
   ENDDO;
-END-PROC;
+
+  IF RECARGA;
+    PrLimpia();
+    PrCarga();
+  ENDIF;
+
+
+
+
+
+
+
+DCL-S SEL CHAR(1);
+DCL-S RECARGA IND;
